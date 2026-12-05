@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Masterclass Interactiva — Ciberseguridad & IA</title>
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :root {
+    --bg: #ffffff;
+    --fg: #0a0a0a;
+    --muted: #525252;
+    --border: #d4d4d4;
+    --surface: #f4f4f5;
+    --accent-soft: #e4e4e7;
+  }
+
+  html, body {
+    height: 100%;
+    background: #171717;
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior-y: none;
+  }
+
+  /* Contenedor App Móvil Responsivo */
+  .app-shell {
+    width: 100%;
+    max-width: 460px;
+    margin: 0 auto;
+    height: 100dvh;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Encabezado Editorial Compacto */
+  .app-header {
+    padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+    border-bottom: 2px solid var(--fg);
+    background: var(--bg);
+    flex-shrink: 0;
+    z-index: 10;
+  }
+
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+
+  .badge-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .badge {
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    background: var(--fg);
+    color: var(--bg);
+    padding: 3px 7px;
+    border-radius: 3px;
+  }
+
+  .xp-pill {
+    font-size: 10px;
+    font-weight: 800;
+    border: 1.5px solid var(--fg);
+    padding: 2px 7px;
+    border-radius: 99px;
+    background: var(--surface);
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .xp-pill.bump {
+    transform: scale(1.15);
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  .btn-gear {
+    width: 32px;
+    height: 32px;
+    border: 1.5px solid var(--fg);
+    background: var(--bg);
+    color: var(--fg);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border-radius: 6px;
+    flex-shrink: 0;
+  }
+
+  .btn-gear svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .app-title {
+    font-size: 16px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+
+  .app-authors {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 600;
+    margin-top: 1px;
+  }
+
+  /* Drawer Configuración Destino */
+  .config-drawer {
+    display: none;
+    margin-top: 8px;
+    padding: 10px;
+    background: var(--surface);
+    border: 1.5px solid var(--fg);
+    border-radius: 6px;
+  }
+
+  .config-drawer.open {
+    display: block;
+    animation: fadeIn 0.2s ease;
+  }
+
+  .config-label {
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+    display: block;
+  }
+
+  .config-row {
+    display: flex;
+    gap: 6px;
+  }
+
+  .config-input {
+    flex: 1;
+    height: 36px;
+    padding: 0 8px;
+    border: 1.5px solid var(--fg);
+    background: var(--bg);
+    font-size: 14px;
+    font-weight: 700;
+    border-radius: 4px;
+  }
+
+  .btn-mini {
+    height: 36px;
+    padding: 0 10px;
+    border: 1.5px solid var(--fg);
+    background: var(--fg);
+    color: var(--bg);
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  .config-hint {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* Stepper Interactivo */
+  .stepper {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    margin-top: 8px;
+  }
+
+  .step-pill {
+    font-size: 11px;
+    font-weight: 800;
+    text-align: center;
+    padding: 6px 2px;
+    border: 1.5px solid var(--border);
+    background: var(--bg);
+    color: var(--muted);
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .step-pill.active {
+    background: var(--fg);
+    color: var(--bg);
+    border-color: var(--fg);
+  }
+
+  .step-pill.done {
+    border-color: var(--fg);
+    color: var(--fg);
+    background: var(--surface);
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 4px;
+    background: var(--accent-soft);
+    margin-top: 6px;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 25%;
+    background: var(--fg);
+    transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* Cuerpo Principal */
+  .app-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 14px 24px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .step-panel {
+    display: none;
+  }
+
+  .step-panel.active {
+    display: block;
+    animation: slideUp 0.25s ease;
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .step-kicker {
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+
+  .step-heading {
+    font-size: 20px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    margin-bottom: 4px;
+  }
+
+  .step-sub {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+
+  /* Campos y Chips Táctiles */
+  .field {
+    margin-bottom: 14px;
+  }
+
+  .field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 6px;
+  }
+
+  .input-box, .textarea-box {
+    width: 100%;
+    border: 1.5px solid var(--fg);
+    background: var(--bg);
+    color: var(--fg);
+    font-family: inherit;
+    font-size: 16px;
+    padding: 11px 12px;
+    border-radius: 8px;
+    outline: none;
+    transition: box-shadow 0.15s ease;
+  }
+
+  .input-box:focus, .textarea-box:focus {
+    box-shadow: 0 0 0 2.5px var(--fg);
+  }
+
+  .textarea-box {
+    min-height: 78px;
+    resize: vertical;
+  }
+
+  .chip-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .choice-chip {
+    padding: 10px 8px;
+    border: 1.5px solid var(--fg);
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+    background: var(--bg);
+    color: var(--fg);
+    transition: transform 0.1s ease, background 0.15s ease;
+    user-select: none;
+  }
+
+  .choice-chip:active {
+    transform: scale(0.97);
+  }
+
+  .choice-chip.selected {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  /* Termómetro Interactivo Higiene */
+  .meter-box {
+    border: 1.5px solid var(--fg);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 14px;
+    background: var(--surface);
+  }
+
+  .meter-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+
+  .meter-bar {
+    height: 10px;
+    background: var(--bg);
+    border: 1.5px solid var(--fg);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .meter-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--fg);
+    transition: width 0.3s ease;
+  }
+
+  /* Checklist Switches */
+  .check-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px;
+    border: 1.5px solid var(--fg);
+    border-radius: 8px;
+    margin-bottom: 9px;
+    cursor: pointer;
+    user-select: none;
+    background: var(--bg);
+    transition: background 0.15s ease, color 0.15s ease, transform 0.1s ease;
+  }
+
+  .check-item:active {
+    transform: scale(0.985);
+  }
+
+  .check-item.checked {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  .check-text {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+    flex: 1;
+  }
+
+  .switch-pill {
+    width: 42px;
+    height: 24px;
+    border: 2px solid currentColor;
+    border-radius: 99px;
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .switch-dot {
+    width: 14px;
+    height: 14px;
+    background: currentColor;
+    border-radius: 50%;
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    transition: transform 0.2s ease;
+  }
+
+  .check-item.checked .switch-dot {
+    transform: translateX(18px);
+  }
+
+  /* Quiz Interactivo */
+  .quiz-card {
+    border: 1.5px solid var(--fg);
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 12px;
+    background: var(--bg);
+  }
+
+  .quiz-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 2px 6px;
+    border: 1px solid var(--fg);
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+
+  .quiz-q {
+    font-size: 14px;
+    font-weight: 800;
+    margin-bottom: 10px;
+    line-height: 1.35;
+  }
+
+  .quiz-opt {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px;
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    margin-bottom: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.15s ease;
+  }
+
+  .quiz-opt:active {
+    transform: scale(0.985);
+  }
+
+  .quiz-opt.selected {
+    border-color: var(--fg);
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  .quiz-radio {
+    width: 18px;
+    height: 18px;
+    border: 1.5px solid currentColor;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 1px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 900;
+  }
+
+  .quiz-feedback {
+    display: none;
+    margin-top: 8px;
+    padding: 8px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    border-left: 3px solid var(--fg);
+    background: var(--surface);
+    border-radius: 0 4px 4px 0;
+  }
+
+  .quiz-feedback.show {
+    display: block;
+    animation: fadeIn 0.2s ease;
+  }
+
+  /* Credencial / Insignia Final */
+  .medal-card {
+    border: 2px solid var(--fg);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 14px;
+    background: var(--surface);
+    text-align: center;
+  }
+
+  .medal-badge {
+    display: inline-block;
+    background: var(--fg);
+    color: var(--bg);
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    padding: 4px 10px;
+    border-radius: 99px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .medal-rank {
+    font-size: 18px;
+    font-weight: 900;
+    margin-bottom: 4px;
+  }
+
+  .medal-stats {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  /* Sugerencias Rápidas de Compromiso */
+  .quick-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  .quick-chip {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 9px;
+    border: 1px solid var(--fg);
+    border-radius: 99px;
+    background: var(--surface);
+    cursor: pointer;
+  }
+
+  .quick-chip:active {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  /* Escala Estrellas / Puntos */
+  .rating-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+  }
+
+  .rate-btn {
+    padding: 10px 4px;
+    border: 1.5px solid var(--fg);
+    border-radius: 8px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 900;
+    cursor: pointer;
+    background: var(--bg);
+  }
+
+  .rate-btn.selected {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  /* Toast */
+  .toast {
+    display: none;
+    background: var(--fg);
+    color: var(--bg);
+    padding: 10px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    border-radius: 8px;
+  }
+
+  .toast.show {
+    display: block;
+    animation: fadeIn 0.2s ease;
+  }
+
+  /* Footer Fijo Zona Pulgar */
+  .app-footer {
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    border-top: 2px solid var(--fg);
+    background: var(--bg);
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .btn {
+    height: 48px;
+    border: 2px solid var(--fg);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 0.1s ease;
+  }
+
+  .btn:active {
+    transform: scale(0.98);
+  }
+
+  .btn-secondary {
+    background: var(--bg);
+    color: var(--fg);
+    padding: 0 14px;
+  }
+
+  .btn-primary {
+    flex: 1;
+    background: var(--fg);
+    color: var(--bg);
+    padding: 0 16px;
+  }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- ENCABEZADO -->
+  <header class="app-header">
+    <div class="header-top">
+      <div class="badge-group">
+        <span class="badge">05/12/2026</span>
+        <span class="xp-pill" id="xpCounter">0 PTS</span>
+      </div>
+      <button type="button" class="btn-gear" id="toggleConfig" aria-label="Configurar WhatsApp">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+    </div>
+    <h1 class="app-title">Ciberseguridad Defensiva y Uso Ético de la IA</h1>
+    <p class="app-authors">Keissireth Díaz &amp; Néstor Ramírez</p>
+
+    <!-- Panel Configuración Oculto -->
+    <div class="config-drawer" id="configDrawer">
+      <label class="config-label" for="waTarget">WhatsApp Receptor (Código País + Número)</label>
+      <div class="config-row">
+        <input type="tel" id="waTarget" class="config-input" value="584241652571" placeholder="Ej: 584241652571">
+        <button type="button" class="btn-mini" id="clearTarget">Vaciar</button>
+      </div>
+      <p class="config-hint">Si lo vacías, el participante elige manualmente el grupo o chat en WhatsApp.</p>
+    </div>
+
+    <!-- Stepper -->
+    <nav class="stepper" id="stepperNav">
+      <button type="button" class="step-pill active" data-step="0">1. Perfil</button>
+      <button type="button" class="step-pill" data-step="1">2. Escudo</button>
+      <button type="button" class="step-pill" data-step="2">3. Reto IA</button>
+      <button type="button" class="step-pill" data-step="3">4. Enviar</button>
+    </nav>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO INTERACTIVO -->
+  <main class="app-body" id="appBody">
+    <div class="toast" id="toastAlert"></div>
+
+    <!-- PASO 1: PERFIL -->
+    <section class="step-panel active" data-panel="0">
+      <div class="step-kicker">ETAPA 01 / 04</div>
+      <h2 class="step-heading">Tu Perfil de Participante</h2>
+      <p class="step-sub">Identifícate para personalizar tu evaluación interactiva.</p>
+
+      <div class="field">
+        <label for="fullName">Nombre y Apellido *</label>
+        <input type="text" id="fullName" class="input-box" placeholder="Ej: María Fernanda Pérez" autocomplete="name">
+      </div>
+
+      <div class="field">
+        <label for="roleArea">Área / Cargo o Carrera *</label>
+        <input type="text" id="roleArea" class="input-box" placeholder="Ej: Administración / Soporte / Estudiante">
+      </div>
+
+      <div class="field">
+        <label>¿Con qué frecuencia usas herramientas de IA?</label>
+        <div class="chip-grid" id="usageChips">
+          <div class="choice-chip selected" data-val="Diario (trabajo/estudio)">Diario</div>
+          <div class="choice-chip" data-val="Varias veces por semana">Semanal</div>
+          <div class="choice-chip" data-val="Ocasional / Explorando">Ocasional</div>
+          <div class="choice-chip" data-val="Primera vez hoy">Primera vez</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PASO 2: ESCUDO DE HIGIENE DIGITAL -->
+    <section class="step-panel" data-panel="1">
+      <div class="step-kicker">ETAPA 02 / 04 • +10 PTS POR HÁBITO</div>
+      <h2 class="step-heading">Termómetro de Higiene Digital</h2>
+      <p class="step-sub">Activa los interruptores de las medidas que ya aplicas hoy:</p>
+
+      <div class="meter-box">
+        <div class="meter-header">
+          <span id="shieldLevelText">Nivel de Escudo: Inicial (0%)</span>
+          <span id="shieldCountText">0/5</span>
+        </div>
+        <div class="meter-bar">
+          <div class="meter-fill" id="shieldMeterFill"></div>
+        </div>
+      </div>
+
+      <div id="checklistContainer">
+        <div class="check-item" data-val="Autenticación en dos pasos (2FA / MFA)">
+          <span class="check-text">Tengo activo el 2FA (segundo factor) en correo y WhatsApp.</span>
+          <div class="switch-pill"><div class="switch-dot"></div></div>
+        </div>
+        <div class="check-item" data-val="Contraseñas únicas / Gestor de claves">
+          <span class="check-text">Uso contraseñas diferentes para cada cuenta importante.</span>
+          <div class="switch-pill"><div class="switch-dot"></div></div>
+        </div>
+        <div class="check-item" data-val="Anonimización de datos en IA">
+          <span class="check-text">Elimino nombres, cédulas y claves antes de pegar textos en IA.</span>
+          <div class="switch-pill"><div class="switch-dot"></div></div>
+        </div>
+        <div class="check-item" data-val="Verificación de enlaces y remitentes">
+          <span class="check-text">Reviso el enlace y remitente real antes de abrir correos urgentes.</span>
+          <div class="switch-pill"><div class="switch-dot"></div></div>
+        </div>
+        <div class="check-item" data-val="Respaldos periódicos">
+          <span class="check-text">Hago copias de seguridad periódicas de mis archivos importantes.</span>
+          <div class="switch-pill"><div class="switch-dot"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PASO 3: RETO INTERACTIVO -->
+    <section class="step-panel" data-panel="2">
+      <div class="step-kicker">ETAPA 03 / 04 • +25 PTS POR ACIERTO</div>
+      <h2 class="step-heading">Simulador de Decisiones</h2>
+      <p class="step-sub">Resuelve los 4 escenarios prácticos para validar tu criterio:</p>
+
+      <div id="quizContainer"></div>
+    </section>
+
+    <!-- PASO 4: CREDENCIAL Y ENVÍO -->
+    <section class="step-panel" data-panel="3">
+      <div class="step-kicker">ETAPA 04 / 04</div>
+      <h2 class="step-heading">Tu Credencial &amp; Envío</h2>
+      <p class="step-sub">Completa tu compromiso y envía tu reporte al WhatsApp oficial.</p>
+
+      <div class="medal-card">
+        <div class="medal-badge" id="medalBadge">INSIGNIA OBTENIDA</div>
+        <div class="medal-rank" id="medalRank">Defensor Digital</div>
+        <div class="medal-stats" id="medalStats">0 PTS • Escudo 0/5 • Reto 0/4</div>
+      </div>
+
+      <div class="field">
+        <label for="commitment">Tu compromiso práctico esta semana *</label>
+        <div class="quick-chips" id="quickCommitments">
+          <span class="quick-chip">+ Activar 2FA hoy</span>
+          <span class="quick-chip">+ Anonimizar prompts</span>
+          <span class="quick-chip">+ Cambiar claves débiles</span>
+          <span class="quick-chip">+ Verificar fuentes IA</span>
+        </div>
+        <textarea id="commitment" class="textarea-box" placeholder="Toca una sugerencia arriba o escribe tu propia acción..."></textarea>
+      </div>
+
+      <div class="field">
+        <label>Califica la Masterclass (1 al 5)</label>
+        <div class="rating-row" id="ratingRow">
+          <div class="rate-btn" data-val="1/5">1 ★</div>
+          <div class="rate-btn" data-val="2/5">2 ★</div>
+          <div class="rate-btn" data-val="3/5">3 ★</div>
+          <div class="rate-btn" data-val="4/5">4 ★</div>
+          <div class="rate-btn selected" data-val="5/5">5 ★</div>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-secondary" id="btnCopy" style="width:100%;">
+        Copiar Reporte en Texto
+      </button>
+    </section>
+  </main>
+
+  <!-- BARRA INFERIOR PULGAR -->
+  <footer class="app-footer">
+    <button type="button" class="btn btn-secondary" id="btnPrev" style="display:none;">← Atrás</button>
+    <button type="button" class="btn btn-primary" id="btnNext">Siguiente →</button>
+  </footer>
+</div>
+
+<script>
+  const QUIZ_DATA = [
+    {
+      tag: "ESCENARIO 01 • PRIVACIDAD IA",
+      q: "Necesitas resumir un contrato confidencial en una IA pública gratuita. ¿Qué haces primero?",
+      opts: [
+        "Subir el PDF original directo para ahorrar tiempo.",
+        "Anonimizar nombres, cédulas, montos y datos sensibles antes de enviarlo.",
+        "Pedirle a la IA que prometa borrar el archivo."
+      ],
+      correct: 1,
+      exp: "Las IA públicas pueden usar chats para entrenamiento; siempre anonimiza datos sensibles."
+    },
+    {
+      tag: "ESCENARIO 02 • DETECCIÓN PHISHING",
+      q: "Recibes un correo urgente de 'Soporte TI' pidiendo validar tu clave en un enlace externo. ¿Qué es?",
+      opts: [
+        "Un ataque de Phishing / Ingeniería Social.",
+        "Una actualización obligatoria del servidor.",
+        "Un aviso normal de mantenimiento."
+      ],
+      correct: 0,
+      exp: "Ningún área legítima de TI solicita contraseñas por correo ni enlaces externos."
+    },
+    {
+      tag: "ESCENARIO 03 • ÉTICA Y VERIFICACIÓN",
+      q: "La IA te entrega una cita legal o estadística muy convincente para un informe. ¿Cuál es la regla de oro?",
+      opts: [
+        "Publicarla tal cual porque la IA no se equivoca en datos.",
+        "Verificar la fuente original para descartar 'alucinaciones' del modelo.",
+        "Cambiarle algunas palabras para que parezca propia."
+      ],
+      correct: 1,
+      exp: "La supervisión humana ('Human-in-the-loop') es indispensable para validar información."
+    },
+    {
+      tag: "ESCENARIO 04 • DEFENSA ACTIVA",
+      q: "¿Cuál es la barrera más efectiva si un atacante logra robar tu contraseña?",
+      opts: [
+        "Navegar en modo incógnito.",
+        "Tener activada la Autenticación Multifactor (2FA / MFA).",
+        "Cerrar la pestaña del navegador."
+      ],
+      correct: 1,
+      exp: "El 2FA bloquea más del 99% de accesos no autorizados incluso con clave filtrada."
+    }
+  ];
+
+  let currentStep = 0;
+  let selectedUsage = "Diario (trabajo/estudio)";
+  let selectedRating = "5/5";
+  const userAnswers = new Array(QUIZ_DATA.length).fill(null);
+
+  const panels = document.querySelectorAll(".step-panel");
+  const pills = document.querySelectorAll(".step-pill");
+  const progressFill = document.getElementById("progressFill");
+  const btnPrev = document.getElementById("btnPrev");
+  const btnNext = document.getElementById("btnNext");
+  const toastAlert = document.getElementById("toastAlert");
+  const appBody = document.getElementById("appBody");
+  const xpCounter = document.getElementById("xpCounter");
+
+  function vibrate(ms = 18) {
+    if (navigator.vibrate) navigator.vibrate(ms);
+  }
+
+  function calculatePoints() {
+    const checks = document.querySelectorAll(".check-item.checked").length;
+    let quizScore = 0;
+    QUIZ_DATA.forEach((q, idx) => {
+      if (userAnswers[idx] === q.correct) quizScore++;
+    });
+    return {
+      checks,
+      quizScore,
+      totalPts: (checks * 10) + (quizScore * 25)
+    };
+  }
+
+  function updateXPBadge() {
+    const { totalPts } = calculatePoints();
+    xpCounter.textContent = `${totalPts} PTS`;
+    xpCounter.classList.add("bump");
+    setTimeout(() => xpCounter.classList.remove("bump"), 220);
+  }
+
+  // Chips de frecuencia IA
+  document.querySelectorAll("#usageChips .choice-chip").forEach(chip => {
+    chip.addEventListener("click", () => {
+      vibrate();
+      document.querySelectorAll("#usageChips .choice-chip").forEach(c => c.classList.remove("selected"));
+      chip.classList.add("selected");
+      selectedUsage = chip.dataset.val;
+    });
+  });
+
+  // Checklist interactivo + Termómetro
+  document.querySelectorAll(".check-item").forEach(item => {
+    item.addEventListener("click", () => {
+      vibrate();
+      item.classList.toggle("checked");
+      const count = document.querySelectorAll(".check-item.checked").length;
+      const pct = count * 20;
+      document.getElementById("shieldMeterFill").style.width = `${pct}%`;
+      document.getElementById("shieldCountText").textContent = `${count}/5`;
+      const labels = ["Inicial", "Básico", "Intermedio", "Sólido", "Avanzado", "Blindado"];
+      document.getElementById("shieldLevelText").textContent = `Escudo: ${labels[count]} (${pct}%)`;
+      updateXPBadge();
+    });
+  });
+
+  // Renderizar Quiz Interactivo
+  const quizContainer = document.getElementById("quizContainer");
+  QUIZ_DATA.forEach((item, qIdx) => {
+    const card = document.createElement("div");
+    card.className = "quiz-card";
+    card.innerHTML = `<span class="quiz-tag">${item.tag}</span><div class="quiz-q">${item.q}</div>`;
+
+    item.opts.forEach((optText, oIdx) => {
+      const opt = document.createElement("div");
+      opt.className = "quiz-opt";
+      opt.innerHTML = `<span class="quiz-radio"></span><span>${optText}</span>`;
+      opt.addEventListener("click", () => {
+        vibrate();
+        userAnswers[qIdx] = oIdx;
+        card.querySelectorAll(".quiz-opt").forEach((el, idx) => {
+          el.classList.toggle("selected", idx === oIdx);
+          el.querySelector(".quiz-radio").textContent = idx === oIdx ? "✓" : "";
+        });
+        const fb = card.querySelector(".quiz-feedback");
+        const isRight = oIdx === item.correct;
+        fb.textContent = (isRight ? "✓ ¡Excelente! (+25 PTS) " : "✗ Atención: ") + item.exp;
+        fb.classList.add("show");
+        updateXPBadge();
+      });
+      card.appendChild(opt);
+    });
+
+    const feedback = document.createElement("div");
+    feedback.className = "quiz-feedback";
+    card.appendChild(feedback);
+    quizContainer.appendChild(card);
+  });
+
+  // Chips rápidos de compromiso
+  document.querySelectorAll("#quickCommitments .quick-chip").forEach(chip => {
+    chip.addEventListener("click", () => {
+      vibrate();
+      const box = document.getElementById("commitment");
+      const text = chip.textContent.replace("+ ", "");
+      box.value = box.value.trim() ? `${box.value.trim()}; ${text}` : text;
+    });
+  });
+
+  // Rating 1-5
+  document.querySelectorAll("#ratingRow .rate-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      vibrate();
+      document.querySelectorAll("#ratingRow .rate-btn").forEach(b => b.classList.remove("selected"));
+      btn.classList.add("selected");
+      selectedRating = btn.dataset.val;
+    });
+  });
+
+  // Configuración destino WhatsApp
+  document.getElementById("toggleConfig").addEventListener("click", () => {
+    vibrate();
+    document.getElementById("configDrawer").classList.toggle("open");
+  });
+  document.getElementById("clearTarget").addEventListener("click", () => {
+    vibrate();
+    document.getElementById("waTarget").value = "";
+  });
+
+  function showToast(msg) {
+    vibrate(35);
+    toastAlert.textContent = msg;
+    toastAlert.classList.add("show");
+    appBody.scrollTo({ top: 0, behavior: "smooth" });
+    setTimeout(() => toastAlert.classList.remove("show"), 3200);
+  }
+
+  function renderFinalMedal() {
+    const { checks, quizScore, totalPts } = calculatePoints();
+    let rank = "Explorador Digital";
+    if (totalPts >= 130) rank = "Guardián Ético de IA & Ciberdefensa";
+    else if (totalPts >= 90) rank = "Especialista Preventivo";
+    else if (totalPts >= 50) rank = "Defensor en Formación";
+
+    document.getElementById("medalRank").textContent = rank;
+    document.getElementById("medalStats").textContent = `${totalPts} PTS • Escudo ${checks}/5 • Reto ${quizScore}/4`;
+  }
+
+  function updateUI() {
+    panels.forEach((p, idx) => p.classList.toggle("active", idx === currentStep));
+    pills.forEach((pill, idx) => {
+      pill.classList.toggle("active", idx === currentStep);
+      pill.classList.toggle("done", idx < currentStep);
+    });
+    progressFill.style.width = `${((currentStep + 1) / panels.length) * 100}%`;
+    btnPrev.style.display = currentStep === 0 ? "none" : "inline-flex";
+    btnNext.textContent = currentStep === panels.length - 1 ? "Enviar a WhatsApp ↗" : "Siguiente →";
+    appBody.scrollTo({ top: 0, behavior: "instant" });
+
+    if (currentStep === 3) renderFinalMedal();
+  }
+
+  function validateStep(step) {
+    if (step === 0) {
+      const name = document.getElementById("fullName").value.trim();
+      const area = document.getElementById("roleArea").value.trim();
+      if (!name || !area) {
+        showToast("! Completa tu Nombre y Área/Cargo para continuar.");
+        return false;
+      }
+    }
+    if (step === 2 && userAnswers.includes(null)) {
+      showToast("! Responde los 4 escenarios del reto antes de avanzar.");
+      return false;
+    }
+    return true;
+  }
+
+  function buildReportText() {
+    const name = document.getElementById("fullName").value.trim() || "Participante";
+    const area = document.getElementById("roleArea").value.trim() || "N/A";
+    const checksList = Array.from(document.querySelectorAll(".check-item.checked")).map(el => el.dataset.val);
+    const { checks, quizScore, totalPts } = calculatePoints();
+    const rank = document.getElementById("medalRank").textContent;
+    const commitment = document.getElementById("commitment").value.trim() || "Sin especificar";
+
+    const quizLines = QUIZ_DATA.map((q, idx) => {
+      const ans = userAnswers[idx];
+      const mark = ans === q.correct ? "✓" : "✗";
+      return `  ${mark} R${idx + 1}: ${ans !== null ? q.opts[ans] : "Sin responder"}`;
+    }).join("\n");
+
+    return [
+      "*EVALUACIÓN MASTERCLASS (05/12/2026)*",
+      "_Ciberseguridad Defensiva y Uso Ético de la IA_",
+      "Facilitadores: Keissireth Díaz & Néstor Ramírez",
+      "--------------------------------",
+      `■ *Participante:* ${name}`,
+      `■ *Área/Cargo:* ${area}`,
+      `■ *Frecuencia IA:* ${selectedUsage}`,
+      `■ *Puntaje Total:* ${totalPts} PTS (${rank})`,
+      "",
+      `■ *Escudo Digital (${checks}/5):*`,
+      checksList.length ? checksList.map(c => `  ▪ ${c}`).join("\n") : "  ▪ Ninguno activado aún",
+      "",
+      `■ *Simulador de Decisiones (${quizScore}/4):*`,
+      quizLines,
+      "",
+      `■ *Compromiso Semanal:*`,
+      `  "${commitment}"`,
+      `■ *Valoración:* ${selectedRating} ★`
+    ].join("\n");
+  }
+
+  btnNext.addEventListener("click", () => {
+    vibrate();
+    if (!validateStep(currentStep)) return;
+
+    if (currentStep < panels.length - 1) {
+      currentStep++;
+      updateUI();
+    } else {
+      const commitment = document.getElementById("commitment").value.trim();
+      if (!commitment) {
+        showToast("! Selecciona o escribe tu compromiso antes de enviar.");
+        return;
+      }
+      const message = buildReportText();
+      const rawPhone = document.getElementById("waTarget").value.replace(/\D/g, "");
+      const waUrl = rawPhone
+        ? `https://wa.me/${rawPhone}?text=${encodeURIComponent(message)}`
+        : `https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`;
+      window.open(waUrl, "_blank");
+    }
+  });
+
+  btnPrev.addEventListener("click", () => {
+    vibrate();
+    if (currentStep > 0) {
+      currentStep--;
+      updateUI();
+    }
+  });
+
+  pills.forEach(pill => {
+    pill.addEventListener("click", () => {
+      vibrate();
+      const target = Number(pill.dataset.step);
+      if (target < currentStep || validateStep(currentStep)) {
+        currentStep = target;
+        updateUI();
+      }
+    });
+  });
+
+  document.getElementById("btnCopy").addEventListener("click", async () => {
+    vibrate();
+    const text = buildReportText();
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast("✓ Reporte copiado al portapapeles.");
+    } catch {
+      showToast("! Usa el botón 'Enviar a WhatsApp' de abajo.");
+    }
+  });
+</script>
+</body>
+</html>
